@@ -90,19 +90,20 @@ function InteractiveStructure({
       position={position}
       scale={scale}
       onClick={(event) => {
+        if (!onClick) return;
         event.stopPropagation();
 
-        if (onClick) {
-          onClick();
-        }
+        onClick();
       }}
       onPointerOver={(event) => {
+        if (!onClick) return;
         event.stopPropagation();
 
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
       onPointerOut={() => {
+        if (!onClick) return;
         setHovered(false);
         document.body.style.cursor = "default";
       }}
@@ -244,7 +245,6 @@ const [binaryData] = useState(() => {
 
 function DigitalWorld({
   progress,
-  setActiveSection,
 }) {
   const { size } = useThree();
   const isPhone = size.width <= 700;
@@ -277,9 +277,6 @@ function DigitalWorld({
           position={isPhone ? [1.5, 0.2, -16] : [0, 0, -20]}
           scale={2}
           label="ABOUT"
-          onClick={() => {
-            setActiveSection("about");
-          }}
         />
       </Float>
 
@@ -295,10 +292,6 @@ function DigitalWorld({
           position={isPhone ? [-1.5, 1.1, -28] : [-6, 1, -38]}
           scale={2}
           label="SKILLS"
-          
-          onClick={() => {
-            setActiveSection("skills");
-          }}
         />
       </Float>
 
@@ -313,9 +306,6 @@ function DigitalWorld({
           position={isPhone ? [1.3, -1.1, -61] : [-4, -3, -78]}
           scale={2}
           label="EXPERIENCE"
-          onClick={() => {
-            setActiveSection("experience");
-          }}
         />
       </Float>
 
@@ -328,9 +318,6 @@ function DigitalWorld({
           position={isPhone ? [1.5, -0.9, -39] : [6, -1, -48]}
           scale={2}
           label="Achievements"
-          onClick={() => {
-            setActiveSection("achievements");
-          }}
         />
       </Float>
       {/* PROJECTS NODE */}
@@ -344,9 +331,6 @@ function DigitalWorld({
           position={isPhone ? [-1.4, 1, -50] : [4, 2, -58]}
           scale={2}
           label="PROJECTS"
-          onClick={() => {
-            setActiveSection("projects");
-          }}
         />
       </Float>
 
@@ -416,7 +400,7 @@ function AboutSection({
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
+    if (!el || !onWheelRef.current) return;
     if (window.matchMedia("(max-width: 700px)").matches) return;
 
     const handleDelta = (deltaY) => {
@@ -471,7 +455,7 @@ function AboutSection({
       el.removeEventListener("touchstart", touchStartHandler);
       el.removeEventListener("touchmove", touchMoveHandler);
     };
-  }, []);
+  }, [onWheel]);
 
   /*
     aboutProgress
@@ -1194,7 +1178,7 @@ function ProjectsSection({ onClose }) {
    CONTACT SECTION
 ========================================================= */
 
-function ContactSection({ onClose }) {
+function ContactFooter() {
 
   const channels = [
     {
@@ -1225,89 +1209,34 @@ function ContactSection({ onClose }) {
   ];
 
   return (
-    <section className="about-window contact-window">
-
-      <div className="about-window-header">
-
-        <span className="window-id">
-          CONTACT_LINK // 05
-        </span>
-
-        <button
-          type="button"
-          className="about-close"
-          onClick={onClose}
-          aria-label="Close contact section"
-        >
-          ×
-        </button>
-
+    <footer className="journey-contact-footer" id="journey-contact">
+      <div className="journey-footer-copy">
+        <span className="world-eyebrow">CONTACT_LINK // 06</span>
+        <h2>LET'S CONNECT</h2>
+        <p>
+          Open to opportunities, collaborations, and interesting problems. Reach out through any channel below.
+        </p>
       </div>
 
-
-      <div className="contact-window-content">
-
-        <div className="contact-intro">
-
-          <span className="about-code">
-            SYS.CONTACT.OPEN()
-          </span>
-
-          <h2>
-            LET'S
-            <br />
-            CONNECT
-          </h2>
-
-          <p>
-            Open to opportunities, collaborations, and interesting problems. Reach out through any channel below.
-          </p>
-
-        </div>
-
-
-        <div className="contact-list">
-
-          {channels.map((channel, index) => (
-
-            <div className="contact-item" key={index}>
-
-              <span className="contact-label">
-                {channel.label}
-              </span>
-
-              {channel.href ? (
-                <a
-                  href={channel.href}
-                  target={channel.href.startsWith("http") ? "_blank" : undefined}
-                  rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="contact-value contact-value-link"
-                >
-                  {channel.value}
-                </a>
-              ) : (
-                <span className="contact-value">
-                  {channel.value}
-                </span>
-              )}
-
-            </div>
-
-          ))}
-
-        </div>
-
+      <div className="journey-footer-links">
+        {channels.map((channel) => (
+          <div className="journey-footer-item" key={channel.label}>
+            <span className="contact-label">{channel.label}</span>
+            {channel.href ? (
+              <a
+                href={channel.href}
+                target={channel.href.startsWith("http") ? "_blank" : undefined}
+                rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined}
+              >
+                {channel.value}
+              </a>
+            ) : (
+              <span>{channel.value}</span>
+            )}
+          </div>
+        ))}
       </div>
-
-
-      <div className="about-window-footer">
-
-        <span>
-          SYSTEM://CONTACT_LINK
-        </span>
-      </div>
-
-    </section>
+    </footer>
   );
 }
 
@@ -1438,367 +1367,374 @@ function ExperienceSection({ onClose }) {
    MAIN APP
 ========================================================= */
 
-function App() {
+const journeySections = [
+  { id: "about", label: "Who Am I" },
+  { id: "skills", label: "Skills" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "achievements", label: "Achievements" },
+];
 
-  /* =======================================================
-     STATES
-  ======================================================= */
+function JourneyPage({ open, onClose }) {
+  const pageRef = useRef(null);
+  const trackRef = useRef(null);
+  const stageRef = useRef(null);
+  const cardRefs = useRef([]);
+  const [stageProgress, setStageProgress] = useState(0);
+  const sectionCount = journeySections.length;
 
-  const [entered, setEntered] =
-    useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const page = pageRef.current;
+    if (!page) return undefined;
 
-  const [entering, setEntering] =
-    useState(false);
-
-  const [progress, setProgress] =
-    useState(0);
-
-  const [activeSection, setActiveSection] =
-    useState(null);
-
-  const [hasScrolled, setHasScrolled] =
-    useState(false);
-
-  const [aboutProgress, setAboutProgress] =
-    useState(0);
-
-
-  /* =======================================================
-     ENTER SYSTEM
-  ======================================================= */
-
-  const enterSystem = () => {
-
-    setEntering(true);
-
-    setTimeout(() => {
-
-      setEntered(true);
-      setEntering(false);
-
-    }, 2500);
-  };
-
-
-  /* =======================================================
-     ABOUT SCROLL
-  ======================================================= */
-
-  const handleAboutWheel = (deltaY) => {
-
-    setAboutProgress((previous) => {
-
-      const next =
-        previous +
-        deltaY * 0.0025;
-
-      return Math.max(
-        0,
-        Math.min(1, next)
+    let touchY = null;
+    const canScrollInnerContent = (target) => {
+      if (!(target instanceof Element)) return false;
+      const scroller = target.closest(
+        ".about-left, .skills-groups, .achievements-list, .projects-list, .experience-list"
       );
-    });
-  };
-
-
-  /* =======================================================
-     MAIN WORLD SCROLL
-  ======================================================= */
-
-    useEffect(() => {
-
-    if (!entered) return;
-
-    let touchStartY = 0;
+      return Boolean(scroller && scroller.scrollTop > 0);
+    };
 
     const handleWheel = (event) => {
-
-      if (activeSection) {
-        return;
+      if (
+        page.scrollTop <= 1 &&
+        event.deltaY < 0 &&
+        !canScrollInnerContent(event.target)
+      ) {
+        event.preventDefault();
+        onClose();
       }
-
-      if (!hasScrolled) {
-        setHasScrolled(true);
-      }
-
-      setProgress((previous) => {
-
-        const next =
-          previous +
-          event.deltaY * 0.008;
-
-        return Math.max(0, Math.min(1, next));
-      });
-
     };
 
     const handleTouchStart = (event) => {
-
-      touchStartY = event.touches[0].clientY;
-
+      touchY = event.touches[0].clientY;
     };
 
     const handleTouchMove = (event) => {
-
-      if (activeSection) {
-        return;
+      if (touchY === null) return;
+      const nextY = event.touches[0].clientY;
+      const scrollingUp = nextY > touchY;
+      touchY = nextY;
+      if (
+        page.scrollTop <= 1 &&
+        scrollingUp &&
+        !canScrollInnerContent(event.target)
+      ) {
+        event.preventDefault();
+        onClose();
       }
-
-      if (!hasScrolled) {
-        setHasScrolled(true);
-      }
-
-      const touchY = event.touches[0].clientY;
-      const deltaY = (touchStartY - touchY) * 1.5;
-
-      touchStartY = touchY;
-
-      setProgress((previous) => {
-
-        const next =
-          previous +
-          deltaY * 0.008;
-
-        return Math.max(0, Math.min(1, next));
-      });
-
     };
 
+    const handleTouchEnd = () => {
+      touchY = null;
+    };
 
-    window.addEventListener("wheel", handleWheel, { passive: true });
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-
+    page.addEventListener("wheel", handleWheel, { passive: false });
+    page.addEventListener("touchstart", handleTouchStart, { passive: true });
+    page.addEventListener("touchmove", handleTouchMove, { passive: false });
+    page.addEventListener("touchend", handleTouchEnd, { passive: true });
 
     return () => {
+      page.removeEventListener("wheel", handleWheel);
+      page.removeEventListener("touchstart", handleTouchStart);
+      page.removeEventListener("touchmove", handleTouchMove);
+      page.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [open, onClose]);
 
+  const updateStageProgress = () => {
+    const page = pageRef.current;
+    const track = trackRef.current;
+    const stage = stageRef.current;
+    if (!page || !track || !stage) return;
+
+    const trackTop =
+      track.getBoundingClientRect().top -
+      page.getBoundingClientRect().top +
+      page.scrollTop;
+    const scrollRange = Math.max(1, track.offsetHeight - stage.offsetHeight);
+    const progress = (page.scrollTop - trackTop) / scrollRange;
+    setStageProgress(Math.max(0, Math.min(1, progress)));
+  };
+
+  const scrollToSection = (index) => {
+    const page = pageRef.current;
+    const track = trackRef.current;
+    const stage = stageRef.current;
+    if (!page || !track || !stage) return;
+
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      const card = cardRefs.current[index];
+      if (card) {
+        const pageTop = page.getBoundingClientRect().top;
+        const cardTop = card.getBoundingClientRect().top - pageTop + page.scrollTop;
+        page.scrollTo({ top: cardTop - 16, behavior: "smooth" });
+      }
+      return;
+    }
+
+    const trackTop =
+      track.getBoundingClientRect().top -
+      page.getBoundingClientRect().top +
+      page.scrollTop;
+    const scrollRange = Math.max(0, track.offsetHeight - stage.offsetHeight);
+    const sectionProgress = index / (sectionCount - 1);
+    page.scrollTo({
+      top: trackTop + scrollRange * sectionProgress,
+      behavior: "smooth",
+    });
+  };
+
+  const scrollToContact = () => {
+    const page = pageRef.current;
+    if (!page) return;
+    page.scrollTo({
+      top: page.scrollHeight - page.clientHeight,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <div
+      className={`reading-view${open ? " open" : ""}`}
+      ref={pageRef}
+      onScroll={updateStageProgress}
+      aria-hidden={!open}
+    >
+      <div className="journey-page">
+        <header className="journey-topbar">
+          <a
+            className="journey-brand"
+            href="#journey-top"
+            onClick={(event) => {
+              event.preventDefault();
+              pageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            PURVI BHATIA <span> // PORTFOLIO</span>
+          </a>
+          <nav className="journey-menu" aria-label="Portfolio sections">
+            {journeySections.map((section, index) => (
+              <button
+                type="button"
+                key={section.id}
+                onClick={() => scrollToSection(index)}
+              >
+                {section.label}
+              </button>
+            ))}
+          </nav>
+          <button
+            type="button"
+            className="journey-contact-link"
+            onClick={scrollToContact}
+          >
+            Contact <span>↗</span>
+          </button>
+        </header>
+
+        <div className="journey-body" id="journey-top">
+          <aside className="journey-sidebar">
+            <span className="world-eyebrow">PORTFOLIO_INDEX</span>
+            <p>Building real products end-to-end, with a focus on AI integration and backend decision layers.</p>
+            <ol>
+              {journeySections.map((section, index) => (
+                <li
+                  className={Math.round(stageProgress * (sectionCount - 1)) === index ? "active" : ""}
+                  key={section.id}
+                >
+                  <button type="button" onClick={() => scrollToSection(index)}>
+                    <span>0{index + 1}</span> {section.label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <span className="journey-sidebar-foot">SCROLL TO EXPLORE ↓</span>
+          </aside>
+
+          <div className="journey-track" ref={trackRef}>
+            <div className="journey-sticky-stage" ref={stageRef}>
+              {journeySections.map((section, index) => {
+                const offset = index - stageProgress * (sectionCount - 1);
+                const scale = Math.max(0.76, 1 - Math.abs(offset) * 0.12);
+                const hidden = Math.abs(offset) > 1.2;
+                const cardStyle = {
+                  opacity: hidden ? 0 : 1,
+                  pointerEvents: Math.abs(offset) < 0.55 ? "auto" : "none",
+                  transform: `translateX(${offset * 78}%) scale(${scale})`,
+                  zIndex: sectionCount - Math.round(Math.abs(offset) * 10),
+                };
+
+                return (
+                  <article
+                    className="journey-card"
+                    id={`journey-${section.id}`}
+                    key={section.id}
+                    ref={(element) => {
+                      cardRefs.current[index] = element;
+                    }}
+                    style={cardStyle}
+                    aria-label={section.label}
+                  >
+                    {section.id === "about" && (
+                      <AboutSection aboutProgress={1} />
+                    )}
+                    {section.id === "skills" && <SkillsSection />}
+                    {section.id === "experience" && <ExperienceSection />}
+                    {section.id === "projects" && <ProjectsSection />}
+                    {section.id === "achievements" && <AchievementsSection />}
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <ContactFooter />
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [entered, setEntered] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const [verticalOpen, setVerticalOpen] = useState(false);
+  const progressRef = useRef(0);
+  const journeyEndDispatched = useRef(false);
+
+  const enterSystem = () => {
+    setEntering(true);
+    window.setTimeout(() => {
+      setEntered(true);
+      setEntering(false);
+    }, 2500);
+  };
+
+  useEffect(() => {
+    if (!entered) return undefined;
+
+    let touchY = null;
+
+    const advanceWorld = (delta) => {
+      if (delta === 0) return;
+      setHasScrolled(true);
+
+      const nextProgress = Math.max(
+        0,
+        Math.min(1, progressRef.current + delta * 0.008)
+      );
+      progressRef.current = nextProgress;
+      setProgress(nextProgress);
+
+      if (nextProgress >= 1) {
+        setVerticalOpen(true);
+        if (!journeyEndDispatched.current) {
+          journeyEndDispatched.current = true;
+          window.dispatchEvent(
+            new CustomEvent("portfolio-journey-end", {
+              detail: { progress: 1 },
+            })
+          );
+        }
+      }
+    };
+
+    const handleWheel = (event) => {
+      if (verticalOpen) return;
+      event.preventDefault();
+      advanceWorld(event.deltaY || event.deltaX);
+    };
+
+    const handleTouchStart = (event) => {
+      touchY = event.touches[0].clientY;
+    };
+
+    const handleTouchMove = (event) => {
+      if (verticalOpen || touchY === null) return;
+      event.preventDefault();
+      const nextY = event.touches[0].clientY;
+      const delta = (touchY - nextY) * 1.5;
+      touchY = nextY;
+      advanceWorld(delta);
+    };
+
+    const handleTouchEnd = () => {
+      touchY = null;
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+    return () => {
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
-
+      window.removeEventListener("touchend", handleTouchEnd);
     };
-
-  }, [
-    entered,
-    hasScrolled,
-    activeSection,
-  ]);
-
-
-  /* =======================================================
-     RESET ABOUT
-  ======================================================= */
-
-  const closeAbout = () => {
-
-    setAboutProgress(0);
-
-    setActiveSection(null);
-
-  };
-
-
-  /* =======================================================
-     UI
-  ======================================================= */
+  }, [entered, verticalOpen]);
 
   return (
     <main className="portfolio">
-
-
-      {/* =================================================
-         3D BACKGROUND
-      ================================================= */}
-
-      <Canvas
-        camera={{
-          position: [0, 0, 5],
-          fov: 75,
-        }}
-      >
-
-        <color
-          attach="background"
-          args={["#010302"]}
-        />
-
-        <DigitalWorld
-          progress={progress}
-          setActiveSection={
-            setActiveSection
-          }
-        />
-
-        <CameraController
-          progress={progress}
-        />
-
+      <Canvas camera={{ position: [0, 0, 5], fov: 75 }}>
+        <color attach="background" args={["#010302"]} />
+        <DigitalWorld progress={progress} />
+        <CameraController progress={progress} />
       </Canvas>
 
-
-      {/* =================================================
-         HUD
-      ================================================= */}
-
-      <div
-        className={`
-          hud
-          ${entering ? "system-entering" : ""}
-          ${entered ? "system-entered" : ""}
-        `}
-      >
-
-        {/* TOP LEFT */}
-
-        <div className="system-name">
-          PURVI.EXE
-        </div>
-
-        {/* TOP RIGHT — CONTACT BUTTON */}
-
-        {entered && !activeSection && (
-
-          <button
-            type="button"
-            className="contact-trigger"
-            onClick={() => setActiveSection("contact")}
-          >
-            <span className="contact-trigger-dot"></span>
-            CONTACT
-          </button>
-
-        )}
-
-        {/* =================================================
-           INITIAL HERO
-        ================================================= */}
+      <div className={`hud${entering ? " system-entering" : ""}`}>
+        <div className="system-name">PURVI.EXE</div>
 
         {!entered && (
-
           <section className="hero">
-
-            <div className="hero-label">
-              DIGITAL PORTFOLIO
-            </div>
-
-
-            <h1>
-              PURVI
-              <br />
-              BHATIA
-            </h1>
-
-
-            <h3>
-              Software Developer
-            </h3>
-
-
+            <div className="hero-label">DIGITAL PORTFOLIO</div>
+            <h1>PURVI<br />BHATIA</h1>
+            <h3>Software Developer</h3>
             <p>
-            Building real products end-to-end, with a focus on AI integration with backend decision layers.
+              Building real products end-to-end, with a focus on AI integration with backend decision layers.
             </p>
-
-
-            <button
-              type="button"
-              onClick={enterSystem}
-            >
-              Enter System
-            </button>
-
+            <button type="button" onClick={enterSystem}>Enter System</button>
           </section>
-
         )}
 
-
-        {/* =================================================
-           AFTER ENTERING
-        ================================================= */}
-
-        {entered && !activeSection && (
-
+        {entered && !hasScrolled && (
           <div className="enter-screen">
-
-            {!hasScrolled && (
-
-              <div className="scroll-message">
-
-                <span>
-                  SYSTEM ACCESS GRANTED
-                </span>
-
-                <strong>
-                  SCROLL TO ENTER
-                </strong>
-
-                <small>
-                  ↓
-                </small>
-
-              </div>
-
-            )}
-
+            <div className="scroll-message">
+              <span>SYSTEM ACCESS GRANTED</span>
+              <strong>SCROLL TO ENTER</strong>
+              <small>↓</small>
+            </div>
           </div>
-
-        )}
-
-
-        {/* =================================================
-           ABOUT SECTION
-        ================================================= */}
-
-        {activeSection === "about" && (
-
-          <AboutSection
-            aboutProgress={
-              aboutProgress
-            }
-            onWheel={
-              handleAboutWheel
-            }
-            onClose={
-              closeAbout
-            }
-          />
-
-        )}
-        {activeSection === "skills" && (
-
-          <SkillsSection
-            onClose={closeAbout}
-          />
-
-        )}
-        {activeSection === "experience" && (
-
-          <ExperienceSection
-            onClose={closeAbout}
-          />
-
-        )}
-        {activeSection === "achievements" && (
-
-          <AchievementsSection
-            onClose={closeAbout}
-          />
-
-        )}
-        {activeSection === "projects" && (
-
-          <ProjectsSection
-            onClose={closeAbout}
-          />
-
-        )}
-        {activeSection === "contact" && (
-
-          <ContactSection
-            onClose={closeAbout}
-          />
-
         )}
       </div>
 
+      {entered && !verticalOpen && (
+        <section className="world-screen" aria-label="Digital portfolio journey">
+          <div className="world-heading">
+            <span className="world-eyebrow">SYSTEM ACCESS GRANTED // SCROLL TO EXPLORE</span>
+            <h1>PURVI <span>BHATIA</span></h1>
+            <p>Software Developer &amp; AI/ML Enthusiast</p>
+          </div>
+          <aside className="who-am-i-panel" aria-label="Who am I?">
+            <span className="world-eyebrow">WHO AM I?</span>
+            <h2>Curious, hands-on builder.</h2>
+            <p>
+              I enjoy building real products from end to end and exploring how AI can power smarter, more adaptive workflows.
+            </p>
+          </aside>
+        </section>
+      )}
+
+      <JourneyPage
+        open={verticalOpen}
+        onClose={() => setVerticalOpen(false)}
+      />
     </main>
   );
 }
