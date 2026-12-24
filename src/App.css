@@ -2414,7 +2414,7 @@ canvas {
     letter-spacing: -.06em;
   }
 
-  .world-heading h1 span {
+  .world-heading h1 .name-accent {
     color: #00ff66;
   }
 
@@ -2608,7 +2608,6 @@ canvas {
     position: absolute;
     inset: 18px 5%;
     will-change: transform, opacity;
-    transition: transform .18s ease-out, opacity .18s ease-out;
   }
 
   .journey-card .about-window {
@@ -3029,5 +3028,238 @@ canvas {
     font-size: 9px;
 
     letter-spacing: 1.5px;
+  }
+}
+.world-heading {
+  transition: opacity .55s ease, transform .55s ease;
+}
+
+.world-heading.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.who-am-i-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: min(calc(420px + var(--grow) * 260px), calc(100% - 48px));
+  padding: calc(22px + var(--grow) * 18px);
+  opacity: var(--grow);
+  transform: translate3d(calc((1 - var(--grow)) * 20vw), calc((1 - var(--grow)) * 18vh), 0) translate(-50%, -50%) scale(calc(.72 + var(--grow) * .28));
+  transform-origin: center;
+  pointer-events: none;
+  transition: opacity .3s ease-out, transform .3s cubic-bezier(.2, .75, .25, 1), width .3s ease-out, padding .3s ease-out;
+  text-align: center;
+  box-shadow:
+    0 0 38px rgba(0, 255, 102, .1),
+    0 0 0 100vmax rgba(1, 3, 2, calc(var(--grow) * .82));
+}
+
+.who-am-i-panel h2 {
+  font-size: calc(26px + var(--grow) * 10px);
+}
+
+.who-am-i-panel p {
+  font-size: calc(15px + var(--grow) * 2px);
+}
+
+.who-am-i-panel .who-line {
+  max-height: calc(var(--grow) * 120px);
+  margin-top: calc(var(--grow) * 14px);
+  overflow: hidden;
+  transform: translateY(calc((1 - var(--grow)) * 12px));
+  transition: opacity .22s ease-out, transform .22s ease-out, max-height .22s ease-out, margin-top .22s ease-out;
+}
+
+.who-am-i-panel .line-1 {
+  opacity: calc((var(--grow) - .2) * 5);
+}
+
+.who-am-i-panel .line-2 {
+  opacity: calc((var(--grow) - .45) * 5);
+}
+
+.who-am-i-panel .line-3 { opacity: 0; max-height: 0; }
+.who-am-i-panel.is-full .line-3 {
+  opacity: 1;
+  max-height: 48px;
+}
+
+.who-am-i-panel p.line-3 {
+  margin-top: calc(var(--grow) * 30px);
+  color: #00ff66;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.who-more-button {
+  display: block;
+  border: 1px solid rgba(0, 255, 102, .65);
+  padding: 11px 16px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  font-size: 13px;
+  max-height: 48px;
+  margin: 20px auto 0;
+  color: #00ff66;
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: .4px;
+  transition: opacity .25s ease, transform .25s ease, max-height .25s ease, background .2s ease;
+}
+
+.who-more-button { pointer-events: none; }
+.who-am-i-panel.is-full .who-more-button { pointer-events: auto; }
+
+.who-more-button:hover:not(:disabled) {
+  background: rgba(0, 255, 102, .12);
+}
+
+@media (max-width: 700px) {
+  .who-am-i-panel {
+    width: min(calc(420px + var(--grow) * 260px), calc(100vw - 32px));
+    transform: translate3d(calc((1 - var(--grow)) * 8vw), calc((1 - var(--grow)) * 10vh), 0) translate(-50%, -50%) scale(calc(.72 + var(--grow) * .28));
+  }
+
+  .who-am-i-panel p {
+    font-size: calc(14px + var(--grow) * 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-heading,
+  .who-am-i-panel,
+  .who-am-i-panel .who-line {
+    transition: none;
+  }
+
+}
+.pixel-name {
+  position: relative;
+}
+
+.pixel-name canvas {
+  inset: -100px auto auto -100px !important;
+  pointer-events: none;
+}
+.who-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.who-content>* {
+  text-align: left;
+}
+
+.who-content .who-intro {
+  max-width: 32em;
+  margin: 0 0 32px;
+}
+
+.who-content .who-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  margin: 0 0 32px;
+  border-top: 1px solid rgba(60, 255, 140, 0.25);
+}
+
+.who-content .who-facts>div {
+  padding: 24px 24px 0 0;
+}
+
+.who-content .who-facts>div+div {
+  padding: 24px 0 0 24px;
+  border-left: 1px solid rgba(60, 255, 140, 0.25);
+}
+
+.who-content dt {
+  margin-bottom: 8px;
+  color: #5cf2a0;
+  font-weight: 700;
+}
+
+.who-content dd {
+  margin: 0;
+  color: #9db5a8;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .who-content .who-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .who-content .who-facts>div+div {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+.who-am-i-panel {
+  text-align: left;
+}
+
+.who-am-i-panel .world-eyebrow,
+.who-am-i-panel h2,
+.who-am-i-panel .who-intro {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.who-am-i-panel .who-intro {
+  max-width: 32em;
+  margin: 0 0 32px;
+}
+
+.who-am-i-panel .who-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  margin: 0 0 32px;
+  border-top: 1px solid rgba(60, 255, 140, 0.25);
+  text-align: left;
+}
+
+.who-am-i-panel .who-facts>div {
+  padding: 24px 24px 0 0;
+}
+
+.who-am-i-panel .who-facts>div+div {
+  padding: 24px 0 0 24px;
+  border-left: 1px solid rgba(60, 255, 140, 0.25);
+}
+
+.who-am-i-panel .who-facts dt {
+  margin-bottom: 8px;
+  color: #5cf2a0;
+  font-weight: 700;
+}
+
+.who-am-i-panel .who-facts dd {
+  margin: 0;
+  color: #9db5a8;
+  line-height: 1.6;
+}
+
+.who-am-i-panel .who-more-button {
+  display: block;
+  width: fit-content;
+  align-self: flex-start;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+@media (max-width: 600px) {
+  .who-am-i-panel .who-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .who-am-i-panel .who-facts>div+div {
+    padding-left: 0;
+    border-left: 0;
   }
 }

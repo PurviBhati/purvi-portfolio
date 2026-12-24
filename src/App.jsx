@@ -2,7 +2,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float, Text } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
-
+import PixelName from "./PixelName";
 
 /* =========================================================
    DIGITAL PARTICLES
@@ -1280,8 +1280,7 @@ function ExperienceSection({ onClose }) {
       org: "Appsrow Solution",
       period: "Feb 2026 — Jun 2026",
       bullets: [
-        "Built an AI-powered communication intelligence platform that automatically forwards client requests/approvals from",
-        "WhatsApp and Slack to the appropriate team groups/chats—built using Supabase, Teams bot, Slack bot, WhatsApp session integration, React/Next.js, and Python.",
+        "Built an AI-powered communication intelligence platform that automatically forwards client requests/approvals from WhatsApp and Slack to the appropriate team groups/chats—built using Supabase, Teams bot, Slack bot, WhatsApp session integration, React/Next.js, and Python.",
         "Promoted to Full Stack Developer Intern in recognition of this project, taking on end-to-end ownership of the AI integration and backend decision layer.",
         "Won an internal company hackathon for a project combining a repurposing AI tool with a Figma-to-Webflow connection; made the repurposing AI component, using Jina.ai, Python, Supabase, and React.",
         "Worked on real client projects, gaining hands-on production experience",
@@ -1290,7 +1289,7 @@ function ExperienceSection({ onClose }) {
     {
       title: ["Laravel Developer", "Backend Developer"],
       org: "Jatayu Technologies",
-      period: "Sept 29 - Present",
+      period: "Sep 2026 — Present",
       bullets: [
       "Develop backend features for live client projects using Laravel, PHP and MySQL.",
       "Build server- side logic, manage databases and implement application functionality to meet client requirements.",
@@ -1298,8 +1297,8 @@ function ExperienceSection({ onClose }) {
       ],
     },
   ];
-
   return (
+    
     <section className="about-window experience-window">
 
       <div className="about-window-header">
@@ -1423,6 +1422,60 @@ function JourneyPage({ open, onClose }) {
   const [stageProgress, setStageProgress] = useState(0);
   const sectionCount = journeySections.length;
 
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!open || !page || window.matchMedia("(max-width: 700px)").matches) return;
+
+    let lastWheel = 0;
+    let lastStep = 0;
+    let target = 0;
+
+    const stepCards = (event) => {
+      const track = trackRef.current;
+      const stage = stageRef.current;
+      if (!track || !stage || event.ctrlKey || event.deltaY === 0) return;
+
+      const down = event.deltaY > 0;
+
+      // Let long lists (like Skills) scroll to their end first
+      const list = event.target.closest(
+        ".about-left, .skills-groups, .achievements-list, .projects-list, .experience-list"
+      );
+      if (list) {
+        const canScroll = down
+          ? list.scrollTop + list.clientHeight < list.scrollHeight - 1
+          : list.scrollTop > 0;
+        if (canScroll) return;
+      }
+
+      const trackTop =
+        track.getBoundingClientRect().top -
+        page.getBoundingClientRect().top +
+        page.scrollTop;
+      const range = track.offsetHeight - stage.offsetHeight;
+      const last = sectionCount - 1;
+      const position = Math.max(0, ((page.scrollTop - trackTop) / range) * last);
+      if (position > last + 0.05) return; // contact footer: normal scrolling
+
+      const now = Date.now();
+      const newGesture = now - lastWheel > 150;
+      const moving = now - lastStep < 700;
+      const from = moving ? target : position;
+      const next = down ? Math.floor(from + 0.05) + 1 : Math.ceil(from - 0.05) - 1;
+      if (next < 0 || next > last) return;
+
+      event.preventDefault();
+      lastWheel = now;
+      if (!newGesture && moving) return; // one card per trackpad swipe
+
+      lastStep = now;
+      target = next;
+      page.scrollTo({ top: trackTop + (range * next) / last, behavior: "smooth" });
+    };
+
+    page.addEventListener("wheel", stepCards, { passive: false });
+    return () => page.removeEventListener("wheel", stepCards);
+  }, [open, sectionCount]);
   useEffect(() => {
     if (!open) return undefined;
     const page = pageRef.current;
@@ -1644,8 +1697,13 @@ function App() {
   const [progress, setProgress] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(false);
   const [verticalOpen, setVerticalOpen] = useState(false);
+  const [moreUsed, setMoreUsed] = useState(false);
   const progressRef = useRef(0);
   const journeyEndDispatched = useRef(false);
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+  const nameFade = clamp(progress / 0.3);
+  const grow = clamp((progress - 0.3) / 0.5);
+  const panelFull = grow >= 0.8;
 
   const enterSystem = () => {
     setEntering(true);
@@ -1666,21 +1724,16 @@ function App() {
 
       const nextProgress = Math.max(
         0,
-        Math.min(1, progressRef.current + delta * 0.004)
+        Math.min(1, progressRef.current + delta * 0.0015)
       );
       progressRef.current = nextProgress;
       setProgress(nextProgress);
 
-      if (nextProgress >= 1) {
-        setVerticalOpen(true);
-        if (!journeyEndDispatched.current) {
-          journeyEndDispatched.current = true;
-          window.dispatchEvent(
-            new CustomEvent("portfolio-journey-end", {
-              detail: { progress: 1 },
-            })
-          );
-        }
+      // The about panel completes its reveal at progress 0.8. Keep the
+      // remaining scroll available only after the one-time CTA is clicked.
+      if (nextProgress >= 1 && moreUsed && !journeyEndDispatched.current) {
+        journeyEndDispatched.current = true;
+        window.dispatchEvent(new CustomEvent("portfolio-journey-end", { detail: { progress: 1 } }));
       }
     };
 
@@ -1718,7 +1771,7 @@ function App() {
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [entered, verticalOpen]);
+  }, [entered, verticalOpen, moreUsed]);
 
   return (
     <main className="portfolio">
@@ -1734,7 +1787,7 @@ function App() {
         {!entered && (
           <section className="hero">
             <div className="hero-label">DIGITAL PORTFOLIO</div>
-            <h1>PURVI<br />BHATIA</h1>
+            <PixelName />
             <h3>Software Developer</h3>
             <p>
               Building real products end-to-end, with a focus on AI integration with backend decision layers.
@@ -1756,17 +1809,47 @@ function App() {
 
       {entered && !verticalOpen && (
         <section className="world-screen" aria-label="Digital portfolio journey">
-          <div className="world-heading">
+          <div
+            className={`world-heading${progress >= 0.3 ? " is-hidden" : ""}`}
+            style={{ opacity: 1 - nameFade, transform: `translateY(${-40 * nameFade}px)` }}
+          >
             <span className="world-eyebrow">SYSTEM ACCESS GRANTED // SCROLL TO EXPLORE</span>
-            <h1>PURVI <span>BHATIA</span></h1>
+            <h1>PURVI <span className="name-accent">BHATIA</span></h1>
             <p>Software Developer &amp; AI/ML Enthusiast</p>
           </div>
-          <aside className="who-am-i-panel" aria-label="Who am I?">
+
+          <aside
+            className={`who-am-i-panel${panelFull ? " is-full" : ""}`}
+            aria-label="Who am I?"
+            style={{ "--grow": grow }}
+          >
             <span className="world-eyebrow">WHO AM I?</span>
             <h2>Curious, hands-on builder.</h2>
-            <p>
-              I enjoy building real products from end to end and exploring how AI can power smarter, more adaptive workflows.
+            <p className="who-intro">
+              I build real products end to end, and explore how AI can make everyday workflows smarter.
             </p>
+            <dl className="who-facts">
+              <div>
+                <dt>By day</dt>
+                <dd>Backend features for live client projects, using Laravel, PHP and MySQL.</dd>
+              </div>
+              <div>
+                <dt>AI work</dt>
+                <dd>Built the AI side of a communication platform and a hackathon-winning tool.</dd>
+              </div>
+            </dl>
+            <button
+              className="who-line line-3 who-more-button"
+              type="button"
+              onClick={() => {
+                setMoreUsed(true);
+                setVerticalOpen(true);
+              }}
+              disabled={!panelFull}
+              aria-hidden={!panelFull}
+            >
+              Wanna know more about me?
+            </button>
           </aside>
         </section>
       )}
