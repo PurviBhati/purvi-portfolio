@@ -2509,6 +2509,7 @@ canvas {
   }
 
   .journey-menu button,
+  .journey-back-link,
   .journey-contact-link,
   .journey-sidebar button {
     padding: 8px 0;
@@ -2522,6 +2523,8 @@ canvas {
   }
 
   .journey-menu button:hover,
+  .journey-back-link:hover,
+  .journey-menu button.active,
   .journey-contact-link:hover,
   .journey-sidebar button:hover,
   .journey-sidebar li.active button {
@@ -2530,6 +2533,16 @@ canvas {
 
   .journey-contact-link {
     color: #64ffab;
+  }
+
+  .journey-back-link {
+    flex-shrink: 0;
+    border: 1px solid rgba(100, 255, 171, .34);
+    padding: 7px 10px;
+    color: rgba(220, 255, 230, .75);
+    background: transparent;
+    font: 10px "JetBrains Mono", monospace;
+    cursor: pointer;
   }
 
   .journey-contact-link span {
@@ -2735,6 +2748,19 @@ canvas {
       flex-shrink: 0;
     }
 
+  .journey-menu button.active {
+    color: #64ffab;
+    text-shadow: 0 0 12px rgba(0, 255, 102, .35);
+  }
+
+  .journey-menu button.active::after {
+    display: block;
+    height: 1px;
+    margin-top: 4px;
+    background: #00ff66;
+    content: "";
+  }
+
     .journey-body {
       display: block;
       min-width: 0;
@@ -2883,6 +2909,7 @@ canvas {
     padding: 18px 0;
     scroll-margin-top: 130px;
   }
+  .journey-mobile-card[hidden] { display: none !important; }
   .journey-mobile-card + .journey-mobile-card {
     border-top: 1px solid rgba(0, 255, 102, .2);
   }

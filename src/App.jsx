@@ -1421,6 +1421,7 @@ function JourneyPage({ open, onClose }) {
   const cardRefs = useRef([]);
   const mobileCardRefs = useRef([]);
   const [stageProgress, setStageProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState(0);
   const sectionCount = journeySections.length;
 
   useEffect(() => {
@@ -1477,72 +1478,15 @@ function JourneyPage({ open, onClose }) {
     page.addEventListener("wheel", stepCards, { passive: false });
     return () => page.removeEventListener("wheel", stepCards);
   }, [open, sectionCount]);
-  useEffect(() => {
-    if (!open) return undefined;
-    const page = pageRef.current;
-    if (!page) return undefined;
-
-    let touchY = null;
-    const canScrollInnerContent = (target) => {
-      if (!(target instanceof Element)) return false;
-      const scroller = target.closest(
-        ".about-left, .skills-groups, .achievements-list, .projects-list, .experience-list"
-      );
-      return Boolean(scroller && scroller.scrollTop > 0);
-    };
-
-    const handleWheel = (event) => {
-      if (
-        page.scrollTop <= 1 &&
-        event.deltaY < 0 &&
-        !canScrollInnerContent(event.target)
-      ) {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    const handleTouchStart = (event) => {
-      touchY = event.touches[0].clientY;
-    };
-
-    const handleTouchMove = (event) => {
-      if (touchY === null) return;
-      const nextY = event.touches[0].clientY;
-      const scrollingUp = nextY > touchY;
-      touchY = nextY;
-      if (
-        page.scrollTop <= 1 &&
-        scrollingUp &&
-        !canScrollInnerContent(event.target)
-      ) {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    const handleTouchEnd = () => {
-      touchY = null;
-    };
-
-    page.addEventListener("wheel", handleWheel, { passive: false });
-    page.addEventListener("touchstart", handleTouchStart, { passive: true });
-    page.addEventListener("touchmove", handleTouchMove, { passive: false });
-    page.addEventListener("touchend", handleTouchEnd, { passive: true });
-
-    return () => {
-      page.removeEventListener("wheel", handleWheel);
-      page.removeEventListener("touchstart", handleTouchStart);
-      page.removeEventListener("touchmove", handleTouchMove);
-      page.removeEventListener("touchend", handleTouchEnd);
-    };
-  }, [open, onClose]);
-
   const updateStageProgress = () => {
     const page = pageRef.current;
     const track = trackRef.current;
     const stage = stageRef.current;
-    if (!page || !track || !stage) return;
+    if (!page) return;
+
+    if (window.matchMedia("(max-width: 700px)").matches) return;
+
+    if (!track || !stage) return;
 
     const trackTop =
       track.getBoundingClientRect().top -
@@ -1551,6 +1495,7 @@ function JourneyPage({ open, onClose }) {
     const scrollRange = Math.max(1, track.offsetHeight - stage.offsetHeight);
     const progress = (page.scrollTop - trackTop) / scrollRange;
     setStageProgress(Math.max(0, Math.min(1, progress)));
+    setActiveSection(Math.round(Math.max(0, Math.min(1, progress)) * (sectionCount - 1)));
   };
 
   const scrollToSection = (index) => {
@@ -1560,12 +1505,8 @@ function JourneyPage({ open, onClose }) {
     if (!page || !track || !stage) return;
 
     if (window.matchMedia("(max-width: 700px)").matches) {
-      const card = mobileCardRefs.current[index];
-      if (card) {
-        const pageTop = page.getBoundingClientRect().top;
-        const cardTop = card.getBoundingClientRect().top - pageTop + page.scrollTop;
-        page.scrollTo({ top: cardTop - 16, behavior: "smooth" });
-      }
+      setActiveSection(index);
+      page.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -1575,6 +1516,7 @@ function JourneyPage({ open, onClose }) {
       page.scrollTop;
     const scrollRange = Math.max(0, track.offsetHeight - stage.offsetHeight);
     const sectionProgress = index / (sectionCount - 1);
+    setActiveSection(index);
     page.scrollTo({
       top: trackTop + scrollRange * sectionProgress,
       behavior: "smooth",
@@ -1614,12 +1556,22 @@ function JourneyPage({ open, onClose }) {
               <button
                 type="button"
                 key={section.id}
+                className={activeSection === index ? "active" : ""}
+                aria-current={activeSection === index ? "location" : undefined}
+                style={activeSection === index ? { color: "#64ffab", textShadow: "0 0 12px rgba(0,255,102,.45)" } : undefined}
                 onClick={() => scrollToSection(index)}
               >
                 {section.label}
               </button>
             ))}
           </nav>
+          <button
+            type="button"
+            className="journey-back-link"
+            onClick={onClose}
+          >
+            ← Intro
+          </button>
           <button
             type="button"
             className="journey-contact-link"
@@ -1689,10 +1641,11 @@ function JourneyPage({ open, onClose }) {
         <div className="journey-mobile-sections">
           {journeySections.map((section, index) => (
             <article
-              className="journey-mobile-card"
+              className={`journey-mobile-card${activeSection === index ? " active" : ""}`}
               id={`journey-mobile-${section.id}`}
               key={`mobile-${section.id}`}
               ref={(element) => { mobileCardRefs.current[index] = element; }}
+              hidden={activeSection !== index}
             >
               {section.id === "about" && <AboutSection aboutProgress={1} />}
               {section.id === "skills" && <SkillsSection />}
