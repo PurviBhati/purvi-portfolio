@@ -2470,6 +2470,8 @@ canvas {
     color: #eafff0;
   }
 
+.journey-mobile-sections { display: none; }
+
   .journey-topbar {
     position: sticky;
     top: 0;
@@ -2724,8 +2726,9 @@ canvas {
       order: 3;
       width: 100%;
       justify-content: flex-start;
-      overflow-x: auto;
-      gap: 18px;
+      flex-wrap: wrap;
+      overflow: visible;
+      gap: 4px 18px;
     }
 
     .journey-menu button {
@@ -2734,6 +2737,7 @@ canvas {
 
     .journey-body {
       display: block;
+      min-width: 0;
     }
 
     .journey-sidebar {
@@ -2742,6 +2746,8 @@ canvas {
 
     .journey-track {
       height: auto;
+      min-width: 0;
+      overflow: visible;
     }
 
     .journey-sticky-stage {
@@ -2753,20 +2759,42 @@ canvas {
 
     .journey-card {
       position: relative;
+      display: block;
       inset: auto;
-      min-height: 80vh;
-      padding: 14px 12px;
+      width: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 18px 12px;
       opacity: 1 !important;
       pointer-events: auto !important;
       transform: none !important;
       scroll-margin-top: 116px;
     }
 
+    .journey-card + .journey-card {
+      border-top: 1px solid rgba(0, 255, 102, .16);
+    }
+
     .journey-card .about-window {
+      position: relative !important;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
       height: auto;
-      min-height: 72vh;
+      min-height: 0;
       max-height: none;
       overflow: visible;
+      transform: none !important;
+      animation: none !important;
+      color: #eafff0;
+      background: #010302;
+    }
+
+    .journey-card .skills-window,
+    .journey-card .experience-window,
+    .journey-card .projects-window,
+    .journey-card .achievements-window {
+      min-height: 0;
     }
 
     .journey-card .about-window-content,
@@ -2777,6 +2805,24 @@ canvas {
       height: auto;
       min-height: 0;
       overflow: visible;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      color: #eafff0;
+    }
+
+    .journey-card .skills-intro,
+    .journey-card .experience-intro,
+    .journey-card .projects-intro,
+    .journey-card .achievements-intro,
+    .journey-card .skills-groups,
+    .journey-card .experience-list,
+    .journey-card .projects-list,
+    .journey-card .achievements-list {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      color: #eafff0;
     }
 
     .journey-card .about-left,
@@ -2812,6 +2858,71 @@ canvas {
   }
 
 @media (max-width: 700px) {
+  .reading-view {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-top: 124px;
+  }
+
+  .journey-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    isolation: isolate;
+  }
+
+  .journey-body { display: none !important; }
+  .journey-mobile-sections {
+    display: block;
+    width: 100%;
+    padding: 0 12px;
+  }
+  .journey-mobile-card {
+    display: block;
+    width: 100%;
+    padding: 18px 0;
+    scroll-margin-top: 130px;
+  }
+  .journey-mobile-card + .journey-mobile-card {
+    border-top: 1px solid rgba(0, 255, 102, .2);
+  }
+  .journey-mobile-card .about-window {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    transform: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+  .journey-mobile-card .about-window-content,
+  .journey-mobile-card .skills-window-content,
+  .journey-mobile-card .experience-window-content,
+  .journey-mobile-card .projects-window-content,
+  .journey-mobile-card .achievements-window-content {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .journey-mobile-card .about-close,
+  .journey-mobile-card .about-window-footer { display: none !important; }
+  .journey-mobile-card .skills-groups,
+  .journey-mobile-card .experience-list,
+  .journey-mobile-card .projects-list,
+  .journey-mobile-card .achievements-list {
+    width: 100%;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   html,
   body,
   #root,
@@ -3261,5 +3372,67 @@ canvas {
   .who-am-i-panel .who-facts>div+div {
     padding-left: 0;
     border-left: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .who-am-i-panel {
+    padding: clamp(16px, 5vw, 24px);
+  }
+
+  .who-am-i-panel h2 {
+    margin: 8px 0;
+    font-size: clamp(22px, 6vw, 28px);
+  }
+
+  .who-am-i-panel p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .who-am-i-panel .who-intro,
+  .who-am-i-panel .who-facts {
+    margin-bottom: 12px;
+  }
+
+  .who-am-i-panel .who-facts > div,
+  .who-am-i-panel .who-facts > div + div {
+    padding: 10px 0 0;
+  }
+
+  .who-am-i-panel .who-facts > div + div {
+    margin-top: 8px;
+    border-top: 1px solid rgba(60, 255, 140, .2);
+  }
+
+  .who-am-i-panel .who-facts dt {
+    margin-bottom: 3px;
+  }
+
+  .who-am-i-panel .who-facts dd {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .who-am-i-panel .who-more-button {
+    margin-top: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 720px) {
+  .who-am-i-panel {
+    padding: 16px;
+  }
+
+  .who-am-i-panel h2 {
+    margin: 6px 0;
+    font-size: clamp(20px, 5.5vw, 24px);
+  }
+
+  .who-am-i-panel .who-intro,
+  .who-am-i-panel .who-facts {
+    margin-bottom: 8px;
   }
 }

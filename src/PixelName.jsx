@@ -15,6 +15,7 @@ export default function PixelName() {
         let dots = [];
         let frame;
         let stopped = false;
+        let resetTimer;
 
         const build = () => {
             const w = title.offsetWidth + PAD * 2;
@@ -82,12 +83,17 @@ export default function PixelName() {
         };
 
         const move = (e) => {
+            window.clearTimeout(resetTimer);
             const box = canvas.getBoundingClientRect();
             mouse.x = e.clientX - box.left;
             mouse.y = e.clientY - box.top;
         };
         const leave = () => {
             mouse.x = mouse.y = -999;
+        };
+        const release = () => {
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(leave, 350);
         };
 
         document.fonts.ready.then(() => {
@@ -97,14 +103,19 @@ export default function PixelName() {
             window.addEventListener("resize", build);
         });
         window.addEventListener("pointermove", move);
-        window.addEventListener("pointerup", leave);
+        window.addEventListener("pointerdown", move);
+        window.addEventListener("pointerup", release);
+        window.addEventListener("pointercancel", release);
 
         return () => {
             stopped = true;
             cancelAnimationFrame(frame);
+            window.clearTimeout(resetTimer);
             window.removeEventListener("resize", build);
             window.removeEventListener("pointermove", move);
-            window.removeEventListener("pointerup", leave);
+            window.removeEventListener("pointerdown", move);
+            window.removeEventListener("pointerup", release);
+            window.removeEventListener("pointercancel", release);
         };
     }, []);
 
