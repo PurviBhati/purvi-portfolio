@@ -773,25 +773,41 @@ function SkillsSection({ onClose }) {
       label: "PROGRAMMING LANGUAGES",
       skills: [
         { name: "Python", level: 72 },
-        { name: "JavaScript", level: 65 },
         { name: "Java", level: 95 },
-        { name: "C / C++", level: 75 },
+        { name: "C", level: 75 },
+        { name: "C++", level: 75 },
+        { name: "JavaScript", level: 65 },
+        { name: "PHP", level: 70 }, // set
       ],
     },
     {
-      label: "FRONTEND",
+      label: "FRONTEND DEVELOPMENT",
       skills: [
+        { name: "HTML5", level: 90 },
+        { name: "CSS3", level: 90 },
         { name: "React.js", level: 85 },
         { name: "Next.js", level: 65 },
-        { name: "HTML5 / CSS3", level: 90 },
       ],
     },
     {
-      label: "BACKEND",
+      label: "BACKEND DEVELOPMENT",
       skills: [
-        { name: "Python (REST APIs)", level: 65 },
-        { name: "Supabase", level: 80 },
+        { name: "Laravel", level: 70 }, // set
+        { name: "PHP", level: 70 }, // set
+        { name: "REST APIs", level: 65 },
+        { name: "CRUD Operations", level: 75 }, // set
+        { name: "Eloquent ORM", level: 65 }, // set
+        { name: "Query Builder", level: 65 }, // set
+        { name: "AJAX", level: 65 }, // set
+      ],
+    },
+    {
+      label: "DATABASE MANAGEMENT",
+      skills: [
         { name: "MySQL", level: 75 },
+        { name: "Supabase", level: 80 },
+        { name: "Database Design", level: 70 }, // set
+        { name: "Database Relationships", level: 70 }, // set
       ],
     },
     {
@@ -800,18 +816,29 @@ function SkillsSection({ onClose }) {
         { name: "AI Integration", level: 85 },
         { name: "Prompt Engineering", level: 88 },
         { name: "OpenClaw", level: 80 },
-        {name: "Python Libraries", level: 65},
-        
+        { name: "Machine Learning Fundamentals", level: 60 }, // set
+        { name: "Python Libraries", level: 65 },
       ],
     },
     {
-      label: "IDE",
+      label: "TOOLS & IDEs",
       skills: [
-        { name: "Microsoft Visual Studio (.NET)", level: 60 },
+        { name: "Visual Studio", level: 60 },
+        { name: "Visual Studio Code", level: 80 }, // set
+        { name: "Git", level: 70 }, // set
+        { name: "GitHub", level: 70 }, // set
+        { name: "Postman", level: 65 }, // set
+      ],
+    },
+    {
+      label: "FRAMEWORKS & TECHNOLOGIES",
+      skills: [
+        { name: ".NET", level: 60 },
+        { name: "ASP.NET", level: 60 }, // set
+        { name: "Yajra DataTables", level: 65 }, // set
       ],
     },
   ];
-
   return (
     <section className="about-window skills-window">
 
@@ -1071,7 +1098,8 @@ function ProjectsSection({ onClose }) {
       tag: "WEB APP",
       title: "Web Station — Responsive Web Application",
       bullets: [
-        "Built a responsive web application using HTML, CSS, and JavaScript.",
+        "Developed an admin panel to manage products, categories, size-wise stock, orders and invoices, with search and filtering.",
+        "Implemented customer login, GST calculation and conditional shipping charges.",
       ],
       link: null,
     },
@@ -1254,9 +1282,19 @@ function ExperienceSection({ onClose }) {
       bullets: [
         "Built an AI-powered communication intelligence platform that automatically forwards client requests/approvals from",
         "WhatsApp and Slack to the appropriate team groups/chats—built using Supabase, Teams bot, Slack bot, WhatsApp session integration, React/Next.js, and Python.",
-"Promoted to Full Stack Developer Intern in recognition of this project, taking on end-to-end ownership of the AI integration and backend decision layer.", 
-"Won an internal company hackathon for a project combining a repurposing AI tool with a Figma-to-Webflow connection; made the repurposing AI component, using Jina.ai, Python, Supabase, and React.", 
-"Worked on real client projects, gaining hands-on production experience",
+        "Promoted to Full Stack Developer Intern in recognition of this project, taking on end-to-end ownership of the AI integration and backend decision layer.",
+        "Won an internal company hackathon for a project combining a repurposing AI tool with a Figma-to-Webflow connection; made the repurposing AI component, using Jina.ai, Python, Supabase, and React.",
+        "Worked on real client projects, gaining hands-on production experience",
+      ],
+    },
+    {
+      title: ["Laravel Developer", "Backend Developer"],
+      org: "Jatayu Technologies",
+      period: "Sept 29 - Present",
+      bullets: [
+      "Develop backend features for live client projects using Laravel, PHP and MySQL.",
+      "Build server- side logic, manage databases and implement application functionality to meet client requirements.",
+      "Quickly gained working proficiency in Laravel and applied it to real client projects.",
       ],
     },
   ];
@@ -1316,7 +1354,9 @@ function ExperienceSection({ onClose }) {
                 <div className="experience-top">
 
                   <h3 className="experience-title">
-                    {role.title}
+                    {Array.isArray(role.title)
+                      ? role.title.join(" / ")
+                      : role.title}
                   </h3>
 
                   <span className="experience-period">
@@ -1626,7 +1666,7 @@ function App() {
 
       const nextProgress = Math.max(
         0,
-        Math.min(1, progressRef.current + delta * 0.008)
+        Math.min(1, progressRef.current + delta * 0.004)
       );
       progressRef.current = nextProgress;
       setProgress(nextProgress);
