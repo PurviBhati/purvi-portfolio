@@ -1419,6 +1419,7 @@ function JourneyPage({ open, onClose }) {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const cardRefs = useRef([]);
+  const mobileCardRefs = useRef([]);
   const [stageProgress, setStageProgress] = useState(0);
   const sectionCount = journeySections.length;
 
@@ -1559,7 +1560,7 @@ function JourneyPage({ open, onClose }) {
     if (!page || !track || !stage) return;
 
     if (window.matchMedia("(max-width: 700px)").matches) {
-      const card = cardRefs.current[index];
+      const card = mobileCardRefs.current[index];
       if (card) {
         const pageTop = page.getBoundingClientRect().top;
         const cardTop = card.getBoundingClientRect().top - pageTop + page.scrollTop;
@@ -1683,6 +1684,23 @@ function JourneyPage({ open, onClose }) {
               })}
             </div>
           </div>
+        </div>
+
+        <div className="journey-mobile-sections">
+          {journeySections.map((section, index) => (
+            <article
+              className="journey-mobile-card"
+              id={`journey-mobile-${section.id}`}
+              key={`mobile-${section.id}`}
+              ref={(element) => { mobileCardRefs.current[index] = element; }}
+            >
+              {section.id === "about" && <AboutSection aboutProgress={1} />}
+              {section.id === "skills" && <SkillsSection />}
+              {section.id === "experience" && <ExperienceSection />}
+              {section.id === "projects" && <ProjectsSection />}
+              {section.id === "achievements" && <AchievementsSection />}
+            </article>
+          ))}
         </div>
 
         <ContactFooter />
@@ -1838,18 +1856,20 @@ function App() {
                 <dd>Built the AI side of a communication platform and a hackathon-winning tool.</dd>
               </div>
             </dl>
-            <button
-              className="who-line line-3 who-more-button"
-              type="button"
-              onClick={() => {
-                setMoreUsed(true);
-                setVerticalOpen(true);
-              }}
-              disabled={!panelFull}
-              aria-hidden={!panelFull}
-            >
-              Wanna know more about me?
-            </button>
+            {!verticalOpen && (
+              <button
+                className="who-line line-3 who-more-button"
+                type="button"
+                onClick={() => {
+                  setMoreUsed(true);
+                  setVerticalOpen(true);
+                }}
+                disabled={!panelFull}
+                aria-hidden={!panelFull}
+              >
+                Wanna know more about me?
+              </button>
+            )}
           </aside>
         </section>
       )}
